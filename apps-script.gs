@@ -20,6 +20,7 @@ const HOJAS = {
 /* ---------- Ejecutar UNA vez a mano: crea pestañas y carga tus fijos ---------- */
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetTimeZone('Europe/Madrid');
   Object.keys(HOJAS).forEach(k => {
     const def = HOJAS[k];
     let sh = ss.getSheetByName(def.nombre);
@@ -99,6 +100,7 @@ function ejecutar(action, d) {
 }
 
 /* ---------- helpers ---------- */
+function tz() { return SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone(); }
 function hoja(k) { return SpreadsheetApp.getActiveSpreadsheet().getSheetByName(HOJAS[k].nombre); }
 
 function leer(k) {
@@ -107,7 +109,12 @@ function leer(k) {
   const vals = sh.getRange(2, 1, sh.getLastRow() - 1, cols.length).getValues();
   return vals.filter(r => r[0] !== '').map(r => {
     const o = {};
-    cols.forEach((c, i) => o[c] = r[i]);
+    cols.forEach((c, i) => {
+      const v = r[i];
+      // Sheets convierte textos tipo "2026-11-28 19:25" en fechas: los devolvemos tal cual se escribieron
+      o[c] = v instanceof Date ? Utilities.formatDate(v, tz(), 'yyyy-MM-dd HH:mm') : v;
+    });
+    ['id', 'fijo_id'].forEach(c => { if (c in o) o[c] = String(o[c]); });
     if ('importe' in o) o.importe = Number(String(o.importe).replace(',', '.')) || 0;
     return o;
   });
