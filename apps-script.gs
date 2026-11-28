@@ -33,9 +33,9 @@ function setup() {
   });
 
   // Borra la pestaña inicial vacía si existe
-  ['Hoja 1', 'Sheet1', 'Gastos personales'].forEach(n => {
-    const s = ss.getSheetByName(n);
-    if (s && ss.getSheets().length > 1 && s.getLastRow() <= 1) ss.deleteSheet(s);
+  const nuestras = Object.keys(HOJAS).map(k => HOJAS[k].nombre);
+  ss.getSheets().forEach(s => {
+    if (nuestras.indexOf(s.getName()) < 0 && s.getLastRow() <= 1 && ss.getSheets().length > 1) ss.deleteSheet(s);
   });
 
   const fijos = ss.getSheetByName(HOJAS.fijos.nombre);
